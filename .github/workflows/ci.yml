@@ -162,6 +162,12 @@ jobs:
             --name "$RESOURCE_GROUP" \
             --location "$AZURE_LOCATION"
 
+          az provider register --namespace Microsoft.ContainerRegistry --wait
+          az provider register --namespace Microsoft.ContainerService --wait
+          az provider register --namespace Microsoft.Compute --wait
+          az provider register --namespace Microsoft.Network --wait
+          az provider register --namespace Microsoft.Storage --wait
+
           if ! az acr show --name "$ACR_NAME" --resource-group "$RESOURCE_GROUP" >/dev/null 2>&1; then
             az acr create \
               --name "$ACR_NAME" \
