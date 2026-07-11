@@ -27,6 +27,9 @@ spec:
       labels:
         app: elasticsearch
     spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: elasticsearch
           image: docker.elastic.co/elasticsearch/elasticsearch:8.15.2
@@ -34,6 +37,8 @@ spec:
             - name: discovery.type
               value: single-node
             - name: xpack.security.enabled
+              value: "false"
+            - name: node.store.allow_mmap
               value: "false"
             - name: ES_JAVA_OPTS
               value: "-Xms512m -Xmx512m"
@@ -45,11 +50,11 @@ spec:
               mountPath: /usr/share/elasticsearch/data
           resources:
             requests:
-              cpu: 500m
-              memory: 1Gi
+              cpu: 250m
+              memory: 768Mi
             limits:
-              cpu: "1"
-              memory: 2Gi
+              cpu: 750m
+              memory: 1280Mi
   volumeClaimTemplates:
     - metadata:
         name: esdata
@@ -59,4 +64,3 @@ spec:
         resources:
           requests:
             storage: 10Gi
-

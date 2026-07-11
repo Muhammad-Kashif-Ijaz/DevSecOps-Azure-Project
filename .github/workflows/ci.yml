@@ -240,6 +240,17 @@ jobs:
       - name: Deploy Kubernetes stack
         shell: bash
         run: |
+          diagnose_rollout() {
+            local name="$1"
+            local kind="$2"
+            echo "::group::Diagnostics for ${kind}/${name}"
+            kubectl get pods -n healthtrack -o wide || true
+            kubectl describe "$kind" "$name" -n healthtrack || true
+            kubectl describe pods -n healthtrack || true
+            kubectl get events -n healthtrack --sort-by=.lastTimestamp | tail -80 || true
+            echo "::endgroup::"
+          }
+
           kubectl create namespace healthtrack --dry-run=client -o yaml | kubectl apply -f -
           kubectl delete job kibana-dashboard-import -n healthtrack --ignore-not-found
           sed -i "s|image: healthtrack-web:local|image: $FULL_IMAGE|" k8s/deployment.yaml
@@ -252,9 +263,21 @@ jobs:
           }
           kubectl rollout status deployment/prometheus -n healthtrack --timeout=300s
           kubectl rollout status deployment/grafana -n healthtrack --timeout=300s
-          kubectl rollout status statefulset/elasticsearch -n healthtrack --timeout=600s
-          kubectl rollout status deployment/logstash -n healthtrack --timeout=600s
-          kubectl rollout status deployment/kibana -n healthtrack --timeout=600s
+          kubectl rollout status statefulset/elasticsearch -n healthtrack --timeout=900s || {
+            diagnose_rollout elasticsearch statefulset
+            kubectl logs statefulset/elasticsearch -c elasticsearch -n healthtrack --tail=200 || true
+            exit 1
+          }
+          kubectl rollout status deployment/logstash -n healthtrack --timeout=600s || {
+            diagnose_rollout logstash deployment
+            kubectl logs deployment/logstash -c logstash -n healthtrack --tail=200 || true
+            exit 1
+          }
+          kubectl rollout status deployment/kibana -n healthtrack --timeout=600s || {
+            diagnose_rollout kibana deployment
+            kubectl logs deployment/kibana -c kibana -n healthtrack --tail=200 || true
+            exit 1
+          }
 
       - name: Show website endpoint
         run: |
