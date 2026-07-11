@@ -1,0 +1,50 @@
+filebeat.inputs:
+  - type: filestream
+    id: healthtrack-nginx-access
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+    fields:
+      source_stack: local-compose
+      log_category: application
+    fields_under_root: true
+
+  - type: filestream
+    id: healthtrack-nginx-error
+    enabled: true
+    paths:
+      - /var/log/nginx/error.log
+    fields:
+      source_stack: local-compose
+      log_category: application
+    fields_under_root: true
+
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      hints.enabled: true
+      templates:
+        - config:
+            - type: filestream
+              id: docker-${data.docker.container.id}
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              parsers:
+                - container: ~
+              fields:
+                source_stack: local-compose
+                log_category: container
+              fields_under_root: true
+
+processors:
+  - add_host_metadata: ~
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+
+output.logstash:
+  hosts: ["logstash:5044"]
+

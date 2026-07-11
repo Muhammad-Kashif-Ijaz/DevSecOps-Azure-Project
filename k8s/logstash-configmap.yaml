@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: logstash-pipeline
+  namespace: healthtrack
+data:
+  logstash.conf: |
+    input {
+      beats {
+        port => 5044
+      }
+    }
+
+    filter {
+      if [kubernetes][container][name] == "web" {
+        mutate {
+          add_field => {
+            "service.name" => "healthtrack-web"
+            "event.dataset" => "nginx.access"
+            "log_category" => "application"
+          }
+        }
+      } else if [kubernetes][namespace] {
+        mutate {
+          add_field => {
+            "event.dataset" => "kubernetes.container"
+            "log_category" => "platform"
+          }
+        }
+      }
+    }
+
+    output {
+      elasticsearch {
+        hosts => ["http://elasticsearch:9200"]
+        index => "healthtrack-logs-%{+YYYY.MM.dd}"
+      }
+    }
+

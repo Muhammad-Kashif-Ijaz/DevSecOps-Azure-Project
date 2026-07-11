@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - web-metrics-service.yaml
+  - hpa.yaml
+  - prometheus-configmap.yaml
+  - prometheus-deployment.yaml
+  - prometheus-service.yaml
+  - grafana-configmap.yaml
+  - grafana-deployment.yaml
+  - grafana-service.yaml
+  - elasticsearch-statefulset.yaml
+  - logstash-configmap.yaml
+  - logstash-deployment.yaml
+  - logstash-service.yaml
+  - kibana-configmap.yaml
+  - kibana-deployment.yaml
+  - kibana-service.yaml
+  - kibana-import-job.yaml
+  - filebeat-rbac.yaml
+  - filebeat-daemonset.yaml
+
+commonLabels:
+  app.kubernetes.io/name: healthtrack-web
+  app.kubernetes.io/part-of: healthtrack

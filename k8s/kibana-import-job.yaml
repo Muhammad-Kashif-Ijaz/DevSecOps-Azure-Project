@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kibana-dashboard-import
+  namespace: healthtrack
+spec:
+  backoffLimit: 8
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: import-dashboard
+          image: curlimages/curl:8.10.1
+          command:
+            - /bin/sh
+            - /kibana/import-kibana.sh
+          volumeMounts:
+            - name: kibana-dashboard-import
+              mountPath: /kibana
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+      volumes:
+        - name: kibana-dashboard-import
+          configMap:
+            name: kibana-dashboard-import
+
