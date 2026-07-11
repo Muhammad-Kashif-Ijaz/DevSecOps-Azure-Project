@@ -70,7 +70,7 @@ jobs:
           soft_fail: true
 
       - name: Scan repository filesystem
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -81,7 +81,7 @@ jobs:
         run: docker build -t healthtrack-web:security ./app
 
       - name: Scan built container image
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: healthtrack-web:security
           severity: CRITICAL,HIGH
@@ -194,7 +194,7 @@ jobs:
         run: docker build -t "$FULL_IMAGE" ./app
 
       - name: Final image security scan before deploy
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.FULL_IMAGE }}
           severity: CRITICAL,HIGH

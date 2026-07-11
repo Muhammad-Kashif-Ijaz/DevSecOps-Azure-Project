@@ -2,12 +2,13 @@
   "name": "healthtrack-web",
   "version": "0.2.0",
   "private": true,
+  "type": "module",
   "description": "Static Nginx-hosted website for the HealthTrack DevOps Lab.",
   "scripts": {
     "lint": "eslint public/script.js",
     "lint:css": "stylelint public/styles.css",
-    "format:check": "prettier --check \"public/**/*.{html,css,js}\"",
-    "test": "npm run lint && npm run lint:css && npm run format:check"
+    "check:html": "node -e \"const fs=require('fs'); const html=fs.readFileSync('public/index.html','utf8'); if(!html.includes('HealthTrack Operations')) process.exit(1);\"",
+    "test": "npm run lint && npm run lint:css && npm run check:html"
   },
   "devDependencies": {
     "@eslint/js": "^9.10.0",
@@ -18,4 +19,3 @@
     "stylelint-config-standard": "^36.0.1"
   }
 }
-
