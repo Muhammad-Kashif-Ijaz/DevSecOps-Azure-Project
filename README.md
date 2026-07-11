@@ -109,7 +109,7 @@ Optional GitHub repository variables:
 ```text
 AZURE_LOCATION=eastus
 AKS_NODE_COUNT=2
-AKS_NODE_SIZE=Standard_B4ms
+AKS_NODE_SIZE=Standard_D2as_v7
 ```
 
 If you do not set these variables, the pipeline uses those defaults.

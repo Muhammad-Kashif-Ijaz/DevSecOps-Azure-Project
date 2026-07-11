@@ -31,5 +31,5 @@ variable "node_count" {
 variable "node_vm_size" {
   description = "Azure VM size for AKS nodes. ELK needs more memory than a tiny demo node."
   type        = string
-  default     = "Standard_B4ms"
+  default     = "Standard_D2as_v7"
 }

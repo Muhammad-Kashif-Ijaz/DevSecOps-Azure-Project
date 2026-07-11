@@ -130,7 +130,7 @@ jobs:
     env:
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'eastus' }}
       AKS_NODE_COUNT: ${{ vars.AKS_NODE_COUNT || '2' }}
-      AKS_NODE_SIZE: ${{ vars.AKS_NODE_SIZE || 'Standard_B4ms' }}
+      AKS_NODE_SIZE: ${{ vars.AKS_NODE_SIZE || 'Standard_D2as_v7' }}
       IMAGE_NAME: healthtrack-web
 
     steps:
@@ -153,6 +153,7 @@ jobs:
           RESOURCE_GROUP="healthtrack-${{ github.repository_id }}-rg"
           ACR_NAME="ht${{ github.repository_id }}"
           AKS_CLUSTER_NAME="healthtrack-${{ github.repository_id }}-aks"
+          REQUESTED_NODE_SIZE="$AKS_NODE_SIZE"
 
           echo "RESOURCE_GROUP=$RESOURCE_GROUP" >> "$GITHUB_ENV"
           echo "ACR_NAME=$ACR_NAME" >> "$GITHUB_ENV"
@@ -168,6 +169,17 @@ jobs:
           az provider register --namespace Microsoft.Network --wait
           az provider register --namespace Microsoft.Storage --wait
 
+          if ! az vm list-sizes --location "$AZURE_LOCATION" --query "[?name=='$REQUESTED_NODE_SIZE'].name" -o tsv | grep -q "$REQUESTED_NODE_SIZE"; then
+            echo "Requested AKS node size $REQUESTED_NODE_SIZE is not available in $AZURE_LOCATION. Falling back to Standard_D2as_v7."
+            REQUESTED_NODE_SIZE="Standard_D2as_v7"
+          fi
+
+          if ! az vm list-sizes --location "$AZURE_LOCATION" --query "[?name=='$REQUESTED_NODE_SIZE'].name" -o tsv | grep -q "$REQUESTED_NODE_SIZE"; then
+            echo "Fallback size $REQUESTED_NODE_SIZE is also unavailable. Showing available D2 sizes:"
+            az vm list-sizes --location "$AZURE_LOCATION" --query "[?contains(name, 'Standard_D2')].name" -o table
+            exit 1
+          fi
+
           if ! az acr show --name "$ACR_NAME" --resource-group "$RESOURCE_GROUP" >/dev/null 2>&1; then
             az acr create \
               --name "$ACR_NAME" \
@@ -181,7 +193,7 @@ jobs:
               --name "$AKS_CLUSTER_NAME" \
               --resource-group "$RESOURCE_GROUP" \
               --node-count "$AKS_NODE_COUNT" \
-              --node-vm-size "$AKS_NODE_SIZE" \
+              --node-vm-size "$REQUESTED_NODE_SIZE" \
               --enable-managed-identity \
               --attach-acr "$ACR_NAME" \
               --generate-ssh-keys

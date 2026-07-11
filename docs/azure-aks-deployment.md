@@ -39,10 +39,9 @@ These are optional. Defaults are already in the workflow.
 ```text
 AZURE_LOCATION=eastus
 AKS_NODE_COUNT=2
-AKS_NODE_SIZE=Standard_B4ms
+AKS_NODE_SIZE=Standard_D2as_v7
 ```
 
 ## Why Separate Pods
 
 Kubernetes should not run the website, Elasticsearch, Kibana, Prometheus, and Grafana inside one pod. This project deploys them as separate pods in one namespace, which is the correct pattern.
-
