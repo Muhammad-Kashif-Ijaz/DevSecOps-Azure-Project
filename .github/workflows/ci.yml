@@ -242,9 +242,14 @@ jobs:
         run: |
           kubectl create namespace healthtrack --dry-run=client -o yaml | kubectl apply -f -
           kubectl delete job kibana-dashboard-import -n healthtrack --ignore-not-found
+          sed -i "s|image: healthtrack-web:local|image: $FULL_IMAGE|" k8s/deployment.yaml
           kubectl apply -k k8s
-          kubectl set image deployment/healthtrack-web web="$FULL_IMAGE" -n healthtrack
-          kubectl rollout status deployment/healthtrack-web -n healthtrack --timeout=300s
+          kubectl rollout status deployment/healthtrack-web -n healthtrack --timeout=600s || {
+            kubectl get pods -n healthtrack -o wide
+            kubectl describe deployment healthtrack-web -n healthtrack
+            kubectl logs deployment/healthtrack-web -c web -n healthtrack --tail=100 || true
+            exit 1
+          }
           kubectl rollout status deployment/prometheus -n healthtrack --timeout=300s
           kubectl rollout status deployment/grafana -n healthtrack --timeout=300s
           kubectl rollout status statefulset/elasticsearch -n healthtrack --timeout=600s
