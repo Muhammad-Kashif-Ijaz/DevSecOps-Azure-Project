@@ -25,7 +25,7 @@ variable "kubernetes_version" {
 variable "node_count" {
   description = "Number of AKS nodes."
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "node_vm_size" {

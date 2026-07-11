@@ -108,7 +108,7 @@ Optional GitHub repository variables:
 
 ```text
 AZURE_LOCATION=eastus
-AKS_NODE_COUNT=2
+AKS_NODE_COUNT=1
 AKS_NODE_SIZE=Standard_D2as_v7
 ```
 

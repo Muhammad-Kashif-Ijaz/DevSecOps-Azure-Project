@@ -129,7 +129,7 @@ jobs:
 
     env:
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'eastus' }}
-      AKS_NODE_COUNT: ${{ vars.AKS_NODE_COUNT || '2' }}
+      AKS_NODE_COUNT: ${{ vars.AKS_NODE_COUNT || '1' }}
       AKS_NODE_SIZE: ${{ vars.AKS_NODE_SIZE || 'Standard_D2as_v7' }}
       IMAGE_NAME: healthtrack-web
 
@@ -154,6 +154,12 @@ jobs:
           ACR_NAME="ht${{ github.repository_id }}"
           AKS_CLUSTER_NAME="healthtrack-${{ github.repository_id }}-aks"
           REQUESTED_NODE_SIZE="$AKS_NODE_SIZE"
+          REQUESTED_NODE_COUNT="$AKS_NODE_COUNT"
+
+          if [ "$REQUESTED_NODE_COUNT" -gt 1 ]; then
+            echo "Free Azure subscriptions often have only 2 vCPUs available. Using 1 AKS node to avoid quota failure."
+            REQUESTED_NODE_COUNT="1"
+          fi
 
           echo "RESOURCE_GROUP=$RESOURCE_GROUP" >> "$GITHUB_ENV"
           echo "ACR_NAME=$ACR_NAME" >> "$GITHUB_ENV"
@@ -192,7 +198,7 @@ jobs:
             az aks create \
               --name "$AKS_CLUSTER_NAME" \
               --resource-group "$RESOURCE_GROUP" \
-              --node-count "$AKS_NODE_COUNT" \
+              --node-count "$REQUESTED_NODE_COUNT" \
               --node-vm-size "$REQUESTED_NODE_SIZE" \
               --enable-managed-identity \
               --attach-acr "$ACR_NAME" \
